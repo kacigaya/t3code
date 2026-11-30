@@ -355,18 +355,20 @@ function LimitBarTrack({
   remaining,
   refillPercent = 0,
   gap,
+  solid = false,
 }: {
   readonly color: string;
   readonly remaining: number;
   readonly refillPercent?: number;
   readonly gap?: CSSProperties | undefined;
+  readonly solid?: boolean;
 }) {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden rounded-md">
       {/* Clipped inside the rounded clip so the bar's own corners keep their antialiasing. */}
       <div className="absolute inset-0" style={gap}>
         <div
-          className="absolute inset-y-0 left-0 rounded-md opacity-35"
+          className={cn("absolute inset-y-0 left-0 rounded-md", !solid && "opacity-35")}
           style={{ width: `${remaining}%`, backgroundColor: color }}
         />
         {remaining < 100 && refillPercent > 0 ? (
@@ -783,12 +785,14 @@ export function UsageLimitsPooled({
               {account.windows.map((window) => {
                 const reset = formatResetsIn(window, now, m, "refill");
                 const remaining = remainingPercent(window);
+                const accentColor = normalizeProviderAccentColor(source.accentColor);
                 return (
                   <LimitWindowCard key={window.id} label={window.label} remaining={remaining}>
                     <div className="@container/pool min-w-0 space-y-1">
                       <div aria-hidden className="relative h-5 rounded-md bg-muted @2xl/pool:h-8">
                         <LimitBarTrack
-                          color="var(--foreground)"
+                          color={accentColor ?? "var(--foreground)"}
+                          solid={accentColor !== undefined}
                           remaining={remaining}
                           refillPercent={
                             window.resetsAt && Date.parse(window.resetsAt) > now

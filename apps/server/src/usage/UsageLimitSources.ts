@@ -158,6 +158,7 @@ export const make = Effect.gen(function* () {
       id,
       kind: config.kind,
       label: mistralVibe ? (config.label ?? "Mistral Vibe") : sourceLabel(id, config),
+      ...(mistralVibe ? { accentColor: "#ff6400" } : {}),
       ...(config.kind === "cliproxy" && url && /^https?:$/.test(url.protocol)
         ? {
             origin: url.origin,

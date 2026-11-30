@@ -210,6 +210,7 @@ it.effect("reads Mistral billing through the HTTP quota source and reports rejec
     expect(loaded).toMatchObject({
       kind: "http",
       label: "Mistral Vibe",
+      accentColor: "#ff6400",
       quotaAccounts: [{ windows: [{ usedPercent: 42 }] }],
     });
     for (const [code, error] of [
