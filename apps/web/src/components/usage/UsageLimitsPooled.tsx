@@ -732,14 +732,15 @@ export function UsageLimitsPooled({
               <h3 className="text-sm font-medium">{account.label}</h3>
               {account.windows.map((window) => {
                 const reset = formatResetsIn(window, now, m);
+                const remaining = remainingPercent(window);
                 return (
                   <div
                     key={window.id}
                     className="flex justify-between gap-3 text-sm text-muted-foreground"
                   >
                     <span>{window.label}</span>
-                    <span>
-                      {gt("{remaining}% left", { remaining: remainingPercent(window) })}
+                    <span className="text-end">
+                      {gt("{used}% used · {remaining}% left", { used: 100 - remaining, remaining })}
                       {reset ? ` · ${reset}` : ""}
                     </span>
                   </div>
