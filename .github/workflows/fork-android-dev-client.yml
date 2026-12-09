@@ -1,0 +1,43 @@
+name: Fork Android dev client
+
+on:
+  push:
+    branches: [ci/android-dev-client]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      T3_NATIVE_CLIENT_CACHE: "off"
+      T3_NATIVE_CLIENT_VERBOSE: "1"
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build
+
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build arm64 dev client
+        run: node scripts/mobile-native-client.ts ensure android --prepare --abi arm64-v8a
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: t3code-dev-arm64-v8a
+          path: ~/.cache/t3code/native-clients/artifacts/**/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
