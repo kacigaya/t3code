@@ -32,6 +32,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Install CMake and NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;27.1.12297006" > /dev/null
+
       - name: Build arm64 dev client
         run: node scripts/mobile-native-client.ts ensure android --prepare --abi arm64-v8a
 
